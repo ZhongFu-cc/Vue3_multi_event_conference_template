@@ -1,5 +1,6 @@
 import axios, { InternalAxiosRequestConfig, AxiosResponse } from "axios";
 import { useUserStoreHook } from "@/store/modules/user";
+import { ElNotification } from "element-plus";
 
 // 创建 axios 实例
 const service = axios.create({
@@ -54,17 +55,22 @@ service.interceptors.response.use(
     if (response.status == 200 && response.data instanceof Blob) {
       return response;
     }
-    ElMessage.error(msg || "系统出错");
-    return Promise.reject(new Error(msg || "Error"));
+    ElNotification.error({
+      title: "錯誤",
+      message: msg || "系統出錯",
+    });
+    return Promise.reject(new Error(msg || "系統出錯"));
   },
   (error: any) => {
 
-    console.log(error)
     if (error.response.data) {
       const { status, data } = error.response;
 
       // 統一返回後端錯誤信息
-      ElMessage.error(data.msg)
+      ElNotification.error({
+        title: "錯誤",
+        message: data.msg || "系統出錯",
+      });
 
       if (status == 401) {
         if (localStorage.getItem("Authorization-paper-reviewer")) {

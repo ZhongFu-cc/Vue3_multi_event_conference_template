@@ -5,6 +5,7 @@ import { tryCatch } from "@/utils/tryCatch";
 import { RouteRecordRaw } from "vue-router";
 import { existEvent } from "@/api/event";
 import { ElNotification } from "element-plus";
+import { existMemberTypeApi } from "@/api/memberType";
 
 let hasAddDynamicRoutes = false;
 let isAddingRoutes = false;
@@ -85,6 +86,7 @@ export async function setupPermission() {
     }
 
     await checkExistEvent(to, next);
+    await checkExistMemberType(to, next);
 
 
 
@@ -167,6 +169,38 @@ async function checkExistEvent(to: any, next: any) {
     if (to.path !== "/event-page") {
       next("/event-page");
     }
+  }
+}
+
+async function checkExistMemberType(to: any, next: any) {
+  const isChecked = ref(false);
+
+  if (isChecked.value) {
+    return;
+  }
+
+  const { res, error }: any = await tryCatch(existMemberTypeApi());
+  isChecked.value = true;
+  console.log("existMemberTypeApi res:", res, "error:", error);
+  if (error || res.code !== 200) {
+    ElNotification.error({
+      title: "錯誤",
+      message: res.meg || "無法獲取會員類型信息，請稍後再試",
+      duration: 5000,
+    })
+    isChecked.value = false; // 允許重新檢查
+    return;
+  }
+
+  if (!res.data) {
+    ElNotification.warning({
+      title: "提示",
+      message: "當前沒有會員類型，請創建會員類型",
+      duration: 0,
+      showClose: false,
+      position: "bottom-right"
+    })
+    isChecked.value = false; // 允許重新檢查
   }
 }
 

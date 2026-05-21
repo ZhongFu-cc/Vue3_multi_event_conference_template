@@ -148,6 +148,32 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
     ],
   },
   {
+    path: "/member-type",
+    component: Layout,
+    name: "memberType",
+
+    meta: {
+      title: "會員類型管理",
+      icon: "el-icon-Avatar",
+      keepAlive: true,
+      alwaysShow: false,
+    },
+    children: [
+      {
+        path: "/member-type-page",
+        component: () => import("@/views/member-type/index.vue"),
+        name: "memberTypeList",
+        meta: {
+          title: "會員類型列表",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
     path: "/mail-center",
     component: Layout,
     name: "mailCenter", // 用于 keep-alive, 必须与SFC自动推导或者显示声明的组件name一致
