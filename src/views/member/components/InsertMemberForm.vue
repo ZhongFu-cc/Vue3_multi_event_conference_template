@@ -68,15 +68,22 @@
       <el-form-item label="食物禁忌" prop="foodTaboo">
         <el-input v-model="data.foodTaboo" placeholder="食物禁忌" style="width: 240px;" />
       </el-form-item>
-      <el-form-item label="抬頭" prop="receipt">
-        <el-input v-model="data.receipt" placeholder="抬頭" />
+      <el-form-item label="收據抬頭" prop="receipt">
+        <el-input v-model="data.receipt" placeholder="收據抬頭" />
       </el-form-item>
-      <el-form-item class="category required" label="類別" prop="category" :rules="categoryRules">
-        <el-select v-model="data.category">
-          <el-option label="MVP" :value="4"></el-option>
-          <el-option label="講者" :value="5"></el-option>
-          <el-option label="座長" :value="6"></el-option>
-          <el-option label="Staff" :value="7"></el-option>
+      <el-form-item label="統一編號" prop="taxId" :rules="taxIdRules">
+        <el-input v-model="data.taxId" placeholder="8 位數字，可留空" maxlength="8" />
+      </el-form-item>
+      <el-form-item label="學會會員編號" prop="organizationNumber">
+        <el-input v-model="data.organizationNumber" placeholder="學會會員編號" />
+      </el-form-item>
+      <el-form-item label="專業證照號碼" prop="professionalNumber">
+        <el-input v-model="data.professionalNumber" placeholder="專業證照號碼" />
+      </el-form-item>
+      <el-form-item label="會員身分" prop="memberTypeId" :rules="categoryRules">
+        <el-select v-model="data.memberTypeId" placeholder="請選擇會員身分">
+          <el-option v-for="type in memberTypeList" :key="type.memberTypeId!" :label="type.labelZh"
+            :value="type.memberTypeId!" />
         </el-select>
       </el-form-item>
     </el-form>
@@ -93,8 +100,11 @@ import { Member } from '@/api/member/type';
 import { FormInstance } from 'element-plus';
 import countriesData from '@/assets/data/countries.json'
 
-import { firstNameRules, lastNameRules, countryCodeRules, countryRules, affiliationRules, jobTitleRules, chineseNameRules, passwordRules, categoryRules, emailRules, idCardRules, phoneRules, titleRules, passportRules } from '@/utils/rules'
+import { firstNameRules, lastNameRules, countryCodeRules, countryRules, affiliationRules, jobTitleRules, chineseNameRules, passwordRules, categoryRules, taxIdRules, emailRules, idCardRules, phoneRules, titleRules, passportRules } from '@/utils/rules'
 import { addVipMemberApi } from '@/api/member';
+import { fetchMemberTypeListApi } from '@/api/memberType';
+import type { MemberType } from '@/api/memberType/type';
+import { tryCatch } from '@/utils/tryCatch';
 const countries = ref(countriesData)
 
 
@@ -115,8 +125,19 @@ const data = ref<Member>({
   food: '葷',
   foodTaboo: '',
   receipt: '',
-  category: 4,
+  taxId: '',
+  organizationNumber: '',
+  professionalNumber: '',
+  memberTypeId: undefined,
   status: 1,
+});
+
+// 後端以 memberTypeId 記錄會員身分
+const memberTypeList = ref<MemberType[]>([]);
+onMounted(async () => {
+  const { res, error }: any = await tryCatch(fetchMemberTypeListApi());
+  if (error || !res) return;
+  memberTypeList.value = res.data;
 });
 const formRef = ref<FormInstance>();
 
@@ -132,9 +153,13 @@ const submitInsertForm = (form: FormInstance | undefined) => {
   form.validate(async (valid) => {
     if (valid) {
       try {
-        data.value.phone = data.value.countryCode + data.value.phone
-        //呼叫父組件給的新增function API
-        await addVipMemberApi(data.value)
+        // 電話格式為「國碼-號碼」; 證件號碼留空時送 null, 避免空字串被判定為重複
+        const { confirmPassword, countryCode, status, ...payload } = data.value
+        await addVipMemberApi({
+          ...payload,
+          idCard: payload.idCard.trim() || null,
+          phone: `${countryCode}-${payload.phone}`,
+        })
         ElMessage.success('新增成功');
         form.resetFields()
         emits('close')

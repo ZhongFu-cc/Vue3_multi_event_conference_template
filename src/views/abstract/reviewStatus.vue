@@ -9,6 +9,9 @@
             <el-option label="第二階段" value="second_review"></el-option>
           </el-select>
         </el-form-item>
+        <el-form-item label="標籤:">
+          <TagFilter v-model="tagIds" tag-type="paper-reviewer" @change="handleChangePage(1)" />
+        </el-form-item>
       </div>
       <div class="content">
         <el-table :data="reviewScoreStatusList.records" style="width: 100%">
@@ -17,6 +20,15 @@
           <el-table-column prop="reviewStage" label="審核階段" width="120">
             <template #default="scope">
               <span>{{ scope.row.reviewStage === 'first_review' ? '第一階段' : '第二階段' }}</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="標籤" min-width="160">
+            <template #default="scope">
+              <div class="tag-list">
+                <el-tag v-for="tag in activeTags(scope.row.tagList)" :key="tag.tagId" round :color="tag.color">
+                  {{ tag.name }}
+                </el-tag>
+              </div>
             </template>
           </el-table-column>
           <el-table-column prop="totalReviewCount" label="須審件數" width="80" align="center"></el-table-column>
@@ -34,9 +46,13 @@
 <script setup lang="ts">
 import { getReviewerScoreStatusPageApi } from '@/api/abstract-reviewer';
 import { tryCatch } from '@/utils/tryCatch';
+import TagFilter from '@/components/TagFilter/index.vue';
 
 let currentPage = ref(1);
 let reviewStage = ref<any>(null)
+const tagIds = ref<string[]>([])
+// status 1 為停用的標籤, 不顯示
+const activeTags = (tagList?: any[]) => (tagList ?? []).filter(tag => tag.status === 0)
 
 const reviewScoreStatusList = reactive<any>([]);
 
@@ -46,7 +62,7 @@ const handleChangePage = (page: number) => {
 }
 
 const getReviewerScoreStatus = async () => {
-  const { res, error }: any = await tryCatch(getReviewerScoreStatusPageApi(currentPage.value, 10, reviewStage.value));
+  const { res, error }: any = await tryCatch(getReviewerScoreStatusPageApi(currentPage.value, 10, reviewStage.value, tagIds.value));
 
   if (error || res.code !== 200) {
     return;
@@ -89,7 +105,21 @@ onMounted(() => {
     gap: 0.5rem;
   }
 
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    :deep(.el-tag__content) {
+      color: white;
+    }
+  }
+
   .function-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+
     :deep(.el-form-item) {
       display: flex;
       align-items: center;

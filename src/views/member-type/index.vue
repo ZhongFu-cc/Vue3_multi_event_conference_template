@@ -2,7 +2,7 @@
   <div>
     <BasicComponent title="會員類型列表" :total-count="memberTypeList.length + ' 個會員類型'">
       <template v-slot:option-box>
-        <el-button type="primary" @click="createMemberTypeDialogState.open">新增會員類型</el-button>
+        <el-button type="primary" @click="memberTypeDialogState.open()">新增會員類型</el-button>
       </template>
 
       <template v-slot:data-table>
@@ -17,21 +17,27 @@
               </el-tag>
             </template>
           </el-table-column>
+          <el-table-column prop="requireReview" label="註冊需審核">
+            <template #default="{ row }">
+              <el-tag :type="row.requireReview === 1 ? 'warning' : 'info'">
+                {{ row.requireReview === 1 ? '是' : '否' }}
+              </el-tag>
+            </template>
+          </el-table-column>
           <el-table-column label="操作" width="170">
             <template #default="{ row }">
-              <el-button type="primary" link>編輯</el-button>
+              <el-button type="primary" link @click="memberTypeDialogState.open(row.memberTypeId)">編輯</el-button>
               <el-button type="danger" link @click="deleteMemberType(row.memberTypeId)">刪除</el-button>
-              <el-button type="success" link v-if="row.isMain === 1">價格</el-button>
             </template>
           </el-table-column>
         </el-table>
       </template>
     </BasicComponent>
 
-    <el-dialog v-model="createMemberTypeDialogState.isOpen" title="新增會員類型" :width="device === 'mobile' ? '90%' : '30%'"
-      @close="createMemberTypeDialogState.close">
-      <CreateMemberTypeComponent @member-type-created="createMemberTypeDialogState.close"
-        @cancel="createMemberTypeDialogState.close" />
+    <el-dialog v-model="memberTypeDialogState.isOpen" :title="memberTypeDialogState.editingId ? '編輯會員類型' : '新增會員類型'"
+      :width="device === 'mobile' ? '90%' : '30%'" destroy-on-close @close="memberTypeDialogState.close">
+      <CreateMemberTypeComponent :member-type-id="memberTypeDialogState.editingId"
+        @member-type-created="memberTypeDialogState.close" @cancel="memberTypeDialogState.close" />
     </el-dialog>
   </div>
 </template>
@@ -43,14 +49,15 @@ import { fetchMemberTypeListApi, deleteMemberTypeApi } from '@/api/memberType'
 import { tryCatch } from '@/utils/tryCatch';
 import { ElNotification } from 'element-plus';
 import { useAppStore } from '@/store';
-import router from '@/router';
+import { useCheckStateStore } from '@/store/modules/checkState';
 
 const device = useAppStore().device;
 const memberTypeList = ref<MemberType[]>([]);
+const checkStatusStore = useCheckStateStore();
+
 
 const fetchMemberTypeList = async () => {
   const { res, error }: any = await tryCatch(fetchMemberTypeListApi());
-  console.log('fetchMemberTypeList res:', res, 'error:', error);
 
   if (error || res.code !== 200) {
     ElNotification.error({
@@ -60,16 +67,28 @@ const fetchMemberTypeList = async () => {
     return;
   }
 
+  if (res.data.length !== 0) {
+    checkStatusStore.clearMemberTypeNotification();
+  }
+
   memberTypeList.value = res.data || [];
 }
 
-const createMemberTypeDialogState = reactive({
+const memberTypeDialogState = reactive<{
+  isOpen: boolean;
+  editingId: string | null;
+  open: (memberTypeId?: string) => void;
+  close: () => void;
+}>({
   isOpen: false,
-  open: () => {
-    createMemberTypeDialogState.isOpen = true;
+  editingId: null,
+  open: (memberTypeId?: string) => {
+    memberTypeDialogState.editingId = memberTypeId ?? null;
+    memberTypeDialogState.isOpen = true;
   },
   close: () => {
-    createMemberTypeDialogState.isOpen = false;
+    memberTypeDialogState.isOpen = false;
+    memberTypeDialogState.editingId = null;
     fetchMemberTypeList();
   }
 })

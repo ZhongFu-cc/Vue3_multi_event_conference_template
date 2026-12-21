@@ -287,7 +287,7 @@ import { addTagApi, assignMemberToTagApi, assignPaperReviewerToTagApi, assignPap
 import { getMemberByPaginationApi, fetchMembersWithPaginationAndStatusApi } from '@/api/member'
 import type { FormInstance, FormRules } from 'element-plus'
 import { typeEnums } from '@/enums/TypeEnum'
-import { assignTagToAttendeeApi, getAttendeeListByTagAndPaginationApi } from '@/api/attendees'
+import { assignTagToAttendeeApi, getAttendeeListByTagAndPaginationApi } from '@/api/attendee'
 import { tryCatch } from '@/utils/tryCatch'
 import { getPaperPageApi } from '@/api/abstract'
 import { getPaperReviewerPageApi } from '@/api/abstract-reviewer'
@@ -583,7 +583,7 @@ let attendeeIdSet = new Set(); // 儲存不重複的ID值
 
 const getAttendeeByPagination = async () => {
   try {
-    let res = await getAttendeeListByTagAndPaginationApi(assignTagCurrentPage.value, input.value)
+    let res = await getAttendeeListByTagAndPaginationApi(assignTagCurrentPage.value, 10, input.value)
     attendeeList.length = 0 // 清空 attendeeList 內的資料
     Object.assign(attendeeList, res.data)
     totalPage.value = res.data.pages

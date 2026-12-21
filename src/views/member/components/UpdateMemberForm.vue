@@ -52,8 +52,20 @@
           <el-input v-model="updateFormData.remitAccountLast5" />
         </el-form-item>
 
-        <el-form-item label="抬頭" prop="receipt">
+        <el-form-item label="收據抬頭" prop="receipt">
           <el-input v-model="updateFormData.receipt" />
+        </el-form-item>
+
+        <el-form-item label="統一編號" prop="taxId" :rules="taxIdRules">
+          <el-input v-model="updateFormData.taxId" placeholder="8 位數字，可留空" maxlength="8" />
+        </el-form-item>
+
+        <el-form-item label="學會會員編號" prop="organizationNumber">
+          <el-input v-model="updateFormData.organizationNumber" />
+        </el-form-item>
+
+        <el-form-item label="專業證照號碼" prop="professionalNumber">
+          <el-input v-model="updateFormData.professionalNumber" />
         </el-form-item>
 
         <el-form-item label="會員類別">
@@ -83,6 +95,7 @@ import { PutMemberForAdminInterface } from '@/api/member/type';
 import { FormInstance } from 'element-plus';
 import countriesData from '@/assets/data/countries.json'
 import { memberEnums } from '@/enums/MemberEnum';
+import { taxIdRules } from '@/utils/rules';
 
 const countries = ref(countriesData)
 const titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.'];
@@ -111,6 +124,9 @@ const updateFormData = ref<PutMemberForAdminInterface>({
   phone: null,
   remark: null,
   receipt: null,
+  taxId: null,
+  organizationNumber: null,
+  professionalNumber: null,
   food: '',
   foodTaboo: '',
 })
@@ -134,6 +150,9 @@ watch(
         phone: newVal.phone,
         remark: newVal.remark,
         receipt: newVal.receipt,
+        taxId: newVal.taxId,
+        organizationNumber: newVal.organizationNumber,
+        professionalNumber: newVal.professionalNumber,
         food: newVal.food,
         foodTaboo: newVal.foodTaboo,
       }

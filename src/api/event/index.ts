@@ -25,9 +25,30 @@ export const createEventApi = (data: Event) => {
   })
 }
 
+export const updateEventApi = (data: Event) => {
+  return request({
+    url: `${BASE_URL}`,
+    method: 'put',
+    data
+  })
+}
+
 export const deleteEventApi = (eventId: string) => {
   return request({
     url: `${BASE_URL}/${eventId}`,
     method: 'delete'
+  })
+}
+
+export const getEventUnpaidMembersApi = (
+  eventId: number | string,
+  page: number,
+  size: number,
+  queryText?: string
+) => {
+  return request({
+    url: `${BASE_URL}/${eventId}/unpaid-members`,
+    method: 'get',
+    params: { page, size, queryText }
   })
 }

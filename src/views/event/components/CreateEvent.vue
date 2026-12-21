@@ -61,14 +61,15 @@
       <el-form-item>
         <div class="btn-box">
           <el-button @click="cancel">取消</el-button>
-          <el-button type="primary" @click="createEvent(formRef)">創建活動</el-button>
+          <el-button type="primary" @click="createEvent(formRef)">{{ isEdit ? '儲存變更' : '創建活動' }}</el-button>
         </div>
       </el-form-item>
     </el-form>
   </div>
 </template>
 <script lang="ts" setup>
-import { createEventApi } from '@/api/event';
+import type { PropType } from 'vue';
+import { createEventApi, updateEventApi } from '@/api/event';
 import type { Event } from '@/api/event/type';
 import { useAppStore } from '@/store';
 import { tryCatch } from '@/utils/tryCatch';
@@ -82,8 +83,14 @@ const props = defineProps({
   isContainMainEvent: {
     type: Boolean,
     required: true
+  },
+  editData: {
+    type: Object as PropType<Event | null>,
+    default: null
   }
 })
+
+const isEdit = computed(() => !!props.editData);
 
 const emits = defineEmits(['eventCreated', 'cancel']);
 
@@ -107,7 +114,14 @@ const event = reactive<Event>({
   isActive: 0
 });
 
-const dateTimeValidator = (type: 'event' | 'registration') => {
+watch(() => props.editData, (data) => {
+  if (!data) return;
+  Object.assign(event, data);
+  isGroupRegistrationAllowed.value = data.allowGroupRegistration === 1;
+  isActive.value = data.isActive === 1;
+}, { immediate: true });
+
+const dateTimeValidator =(type: 'event' | 'registration') => {
   return (rule: any, value: string, callback: any) => {
     const start = type === 'event' ? event.startAt : event.registrationOpenAt;
     const end = type === 'event' ? event.endAt : event.registrationCloseAt;
@@ -151,26 +165,28 @@ const createEvent = async (formEl: FormInstance | undefined) => {
 
   formEl.validate(async (valid: any) => {
     if (valid) {
-      event.isMain = props.isContainMainEvent ? 0 : 1; // 如果已經有主活動，則新活動為子活動
+      if (!isEdit.value) {
+        event.isMain = props.isContainMainEvent ? 0 : 1; // 如果已經有主活動，則新活動為子活動
+      }
       event.allowGroupRegistration = isGroupRegistrationAllowed.value ? 1 : 0;
       event.isActive = isActive.value ? 1 : 0;
-      const { res, error }: any = await tryCatch(createEventApi(event));
+      const { res, error }: any = await tryCatch(isEdit.value ? updateEventApi(event) : createEventApi(event));
 
       if (error || res.code !== 200) {
         ElNotification.error({
           title: '錯誤',
-          message: res.msg || '無法創建活動',
+          message: res?.msg || (isEdit.value ? '無法更新活動' : '無法創建活動'),
         });
         return;
       }
 
       ElNotification.success({
         title: '成功',
-        message: '活動創建成功',
+        message: isEdit.value ? '活動更新成功' : '活動創建成功',
       });
-      formRef.value?.resetFields();
+      if (!isEdit.value) formRef.value?.resetFields();
 
-      if (!props.isContainMainEvent) {
+      if (!isEdit.value && !props.isContainMainEvent) {
         router.push('/member-type-page')
       }
       emits('eventCreated', event);
@@ -180,7 +196,7 @@ const createEvent = async (formEl: FormInstance | undefined) => {
 }
 
 const cancel = () => {
-  formRef.value?.resetFields();
+  if (!isEdit.value) formRef.value?.resetFields();
   emits('cancel');
 }
 </script>

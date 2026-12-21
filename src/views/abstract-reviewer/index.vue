@@ -5,6 +5,11 @@
       <div class="function-bar">
         <div class="display-count">
           <div>當前查詢數量為： {{ reviewerList.total }} 人</div>
+          <div class="filter-box">
+            <el-input v-model="queryText" class="query-input" clearable placeholder="姓名、信箱、電話、稿件類別，Enter查詢"
+              @change="reloadReviewerList" />
+            <TagFilter v-model="tagIds" tag-type="paper-reviewer" @change="reloadReviewerList" />
+          </div>
         </div>
 
         <div class="btn-box">
@@ -189,15 +194,19 @@
 <script setup lang="ts">
 import { addPaperReviewerApi, batchDeletePaperReviewerApi, deletePaperReviewerApi, deletePaperReviewerFileApi, editPaperReviewerApi, getPaperReviewerPageApi, updatePaperReviewerFileApi, uploadPaperReviewerFileApi } from '@/api/abstract-reviewer';
 import { tryCatch } from '@/utils/tryCatch';
+import TagFilter from '@/components/TagFilter/index.vue';
 import { genFileId, type FormInstance, type FormRules, type UploadInstance, type UploadProps, type UploadRawFile, type UploadUserFile } from 'element-plus';
 
 
 const currentPage = ref(1)
 
 
+const queryText = ref('')
+const tagIds = ref<string[]>([])
+
 const reviewerList = reactive<any>([])
 const getReviewerList = async (page: number, size: number) => {
-  let res: any = await getPaperReviewerPageApi(page, size)
+  let res: any = await getPaperReviewerPageApi(page, size, queryText.value.trim() || undefined, tagIds.value)
   res.data.records.forEach((item: any) => {
     item.emailList = item.emailList.map((item: any) => ({ email: item }))
   })
@@ -207,6 +216,11 @@ const getReviewerList = async (page: number, size: number) => {
 
 
 
+}
+// 搜尋或標籤改變時回到第一頁
+const reloadReviewerList = () => {
+  currentPage.value = 1
+  getReviewerList(currentPage.value, 10)
 }
 /**----------------------------------------------------------------- */
 
@@ -489,6 +503,17 @@ onMounted(() => {
   .display-count {
     font-size: 1.2rem;
     color: #333;
+  }
+
+  .filter-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+
+    .query-input {
+      width: 20rem;
+    }
   }
 
   .btn-box {

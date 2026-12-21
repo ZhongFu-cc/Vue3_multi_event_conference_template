@@ -95,18 +95,18 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
           keepAlive: true,
         },
       },
-      {
-        path: "review",
-        component: () => import("@/views/member/review.vue"),
-        name: "memberReview",
-        meta: {
-          title: "繳費審核",
-          icon: "el-icon-Finished",
-          hidden: false,
-          roles: ["ADMIN"],
-          keepAlive: true,
-        },
-      },
+      // {
+      //   path: "review",
+      //   component: () => import("@/views/member/review.vue"),
+      //   name: "memberReview",
+      //   meta: {
+      //     title: "繳費審核",
+      //     icon: "el-icon-Finished",
+      //     hidden: false,
+      //     roles: ["ADMIN"],
+      //     keepAlive: true,
+      //   },
+      // },
       {
         path: "attendees",
         component: () => import("@/views/member/attendees.vue"),
@@ -119,7 +119,105 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
           keepAlive: true,
         },
       },
+      {
+        path: "identity-review",
+        component: () => import("@/views/member/identity-review.vue"),
+        name: "memberIdentityReview",
+        meta: {
+          title: "身分審核",
+          icon: "el-icon-Checked",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: false,
+        },
+      },
+      {
+        path: "society-member",
+        component: () => import("@/views/society-member/index.vue"),
+        name: "societyMember",
+        meta: {
+          title: "學會會員名單",
+          icon: "el-icon-Tickets",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+      {
+        path: "legacy-member",
+        component: () => import("@/views/legacy-member/index.vue"),
+        name: "legacyMember",
+        meta: {
+          title: "往年報名者",
+          icon: "el-icon-Clock",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
     ]
+  },
+  {
+    path: "/sponsor",
+    component: Layout,
+    name: "sponsorManage",
+    meta: {
+      title: "贊助商管理",
+      icon: "el-icon-Medal",
+      keepAlive: true,
+      alwaysShow: false,
+    },
+    children: [
+      {
+        path: "/sponsor-page",
+        component: () => import("@/views/sponsor/index.vue"),
+        name: "sponsorPage",
+        meta: {
+          title: "贊助商列表",
+          icon: "el-icon-Medal",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
+    path: "/payment-center",
+    component: Layout,
+    name: "paymentCenter",
+    meta: {
+      title: "繳費管理",
+      icon: "el-icon-Finished",
+      keepAlive: true,
+      alwaysShow: false,
+    },
+    children: [
+      {
+        path: "orders",
+        component: () => import("@/views/orders/index.vue"),
+        name: "ordersPage",
+        meta: {
+          title: "訂單管理",
+          icon: "el-icon-Finished",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+      {
+        path: "payments",
+        component: () => import("@/views/payment/index.vue"),
+        name: "paymentPage",
+        meta: {
+          title: "付款紀錄",
+          icon: "el-icon-Finished",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
   },
   {
     path: "/event",
@@ -165,6 +263,85 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
         name: "memberTypeList",
         meta: {
           title: "會員類型列表",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
+    path: "/promo-campaign",
+    component: Layout,
+    name: "promoCampaign",
+
+    meta: {
+      title: "優惠碼管理",
+      icon: "el-icon-Avatar",
+      keepAlive: true,
+      alwaysShow: false,
+    },
+    children: [
+      {
+        path: "/promo-campaign-page",
+        component: () => import("@/views/promo-campaign/index.vue"),
+        name: "promoCampaignList",
+        meta: {
+          title: "優惠碼列表",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
+    path: "/pricing-rule",
+    component: Layout,
+    name: "pricingRule",
+
+    meta: {
+      title: "價格策略管理",
+      icon: "el-icon-Avatar",
+      keepAlive: true,
+      alwaysShow: false,
+      hidden: true,
+    },
+    children: [
+      {
+        path: "/pricing-rule-page/:eventId",
+        component: () => import("@/views/pricing-rule/index.vue"),
+        name: "pricingRuleList",
+        meta: {
+          title: "價格策略列表",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
+    path: "/group-discount-rule",
+    component: Layout,
+    name: "groupDiscountRule",
+    meta: {
+      title: "團體優惠管理",
+      icon: "el-icon-Avatar",
+      keepAlive: true,
+      alwaysShow: false,
+      hidden: true,
+    },
+    children: [
+      {
+        path: "/group-discount-rule-page/:eventId",
+        component: () => import("@/views/group-discount-rule/index.vue"),
+        name: "groupDiscountRuleList",
+        meta: {
+          title: "團體優惠列表",
           icon: "el-icon-Edit",
           hidden: false,
           roles: ["ADMIN"],

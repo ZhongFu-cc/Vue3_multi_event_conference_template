@@ -34,11 +34,13 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="170">
+          <el-table-column label="操作" width="240">
             <template #default="{ row }">
-              <el-button type="primary" link>編輯</el-button>
+              <el-button type="primary" link @click="editEventDialogState.open(row)">編輯</el-button>
               <el-button type="danger" link @click="deleteEvent(row.eventId)">刪除</el-button>
-              <el-button type="success" link v-if="row.isMain === 1">價格</el-button>
+              <el-button type="success" link @click="toPriceRules(row.eventId)">價格</el-button>
+              <el-button v-if="row.allowGroupRegistration === 1" type="warning" link
+                @click="toGroupDiscountRules(row.eventId)">團體優惠</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -49,6 +51,12 @@
       @close="createEventDialogState.close">
       <CreateEventComponent :is-contain-main-event="isContainMainEvent" @event-created="createEventDialogState.close"
         @cancel="createEventDialogState.close" />
+    </el-dialog>
+
+    <el-dialog v-model="editEventDialogState.isOpen" title="編輯活動" :width="device === 'mobile' ? '90%' : '50%'"
+      destroy-on-close @close="editEventDialogState.close">
+      <CreateEventComponent :is-contain-main-event="isContainMainEvent" :edit-data="editEventDialogState.data"
+        @event-created="editEventDialogState.close" @cancel="editEventDialogState.close" />
     </el-dialog>
   </div>
 </template>
@@ -63,6 +71,8 @@ import { useAppStore } from '@/store';
 
 const device = useAppStore().device;
 const eventList = ref<Event[]>([]);
+const router = useRouter();
+
 const isContainMainEvent = computed(() => {
   return eventList.value.length > 0;
 })
@@ -93,6 +103,20 @@ const createEventDialogState = reactive({
   }
 })
 
+const editEventDialogState = reactive<{ isOpen: boolean; data: Event | null; open: (row: Event) => void; close: () => void }>({
+  isOpen: false,
+  data: null,
+  open: (row: Event) => {
+    editEventDialogState.data = { ...row };
+    editEventDialogState.isOpen = true;
+  },
+  close: () => {
+    editEventDialogState.isOpen = false;
+    editEventDialogState.data = null;
+    fetchEventList();
+  }
+})
+
 const deleteEvent = async (eventId: string) => {
   ElMessageBox.confirm('確定要刪除這個活動嗎？', '警告', {
     confirmButtonText: '確定',
@@ -117,6 +141,14 @@ const deleteEvent = async (eventId: string) => {
   }).catch(() => {
     // 使用者取消刪除
   });
+}
+
+const toPriceRules = (eventId: string) => {
+  router.push(`/pricing-rule-page/${eventId}`);
+}
+
+const toGroupDiscountRules = (eventId: string) => {
+  router.push(`/group-discount-rule-page/${eventId}`);
 }
 
 onMounted(() => {

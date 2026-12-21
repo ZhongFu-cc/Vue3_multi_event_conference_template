@@ -31,3 +31,32 @@ export const deleteMemberTypeApi = (memberTypeId: string) => {
     method: 'delete'
   })
 }
+
+export const getMemberTypeApi = (memberTypeId: string) => {
+  return request({
+    url: `${BASE_URL}/${memberTypeId}`,
+    method: 'get'
+  })
+}
+
+export const updateMemberTypeApi = (data: MemberType) => {
+  return request({
+    url: `${BASE_URL}`,
+    method: 'put',
+    data
+  })
+}
+
+export const fetchFrontendMemberTypeListApi = () => {
+  return request({
+    url: `${BASE_URL}/frontend`,
+    method: 'get'
+  })
+}
+
+export const fetchBackendMemberTypeListApi = () => {
+  return request({
+    url: `${BASE_URL}/backend`,
+    method: 'get'
+  })
+}

@@ -11,6 +11,8 @@
           <el-select v-model="fetchConditions.filterStatus" class="filter-status" placeholder="請選擇">
             <el-option v-for="status in statusList" :label="status.label" :value="status.value" />
           </el-select>
+
+          <TagFilter v-model="fetchConditions.tagIds" tag-type="member" @change="handleTagChange" />
         </div>
       </template>
 
@@ -40,7 +42,7 @@
 
       <template v-slot:pagination-box>
         <el-pagination layout="prev, pager, next" @current-change="handlePageChange"
-          :page-count="Number(memberRes.pages)" :default-page-size="Number(memberRes.size)"
+          :current-page="fetchConditions.currentPage" :page-count="Number(memberRes.pages)" :default-page-size="Number(memberRes.size)"
           :hide-on-single-page="false" />
       </template>
     </BasicComponent>
@@ -105,6 +107,7 @@ import { tryCatch } from '@/utils/tryCatch'
 import InsertMemberForm from './components/InsertMemberForm.vue'
 import UpdateMemberForm from './components/UpdateMemberForm.vue'
 import MemberTable from './components/MemberTable.vue'
+import TagFilter from '@/components/TagFilter/index.vue'
 import { useAppStore } from '@/store'
 
 
@@ -142,7 +145,8 @@ const useFetchDataManagement = () => {
   const fetchConditions = ref({
     currentPage: 1,
     input: '',
-    filterStatus: ''
+    filterStatus: '',
+    tagIds: [] as string[]
   })
 
   // 會員列表數據
@@ -156,7 +160,7 @@ const useFetchDataManagement = () => {
 
   // 根據分頁及篩選條件獲取會員列表
   const fetchMemberListWithPaginationAndStatus = async () => {
-    const { res, error }: any = await tryCatch(fetchMembersWithPaginationAndStatusApi(fetchConditions.value.currentPage, 10, fetchConditions.value.filterStatus, fetchConditions.value.input));
+    const { res, error }: any = await tryCatch(fetchMembersWithPaginationAndStatusApi(fetchConditions.value.currentPage, 10, fetchConditions.value.filterStatus, fetchConditions.value.input, fetchConditions.value.tagIds));
     if (error || res.code !== 200) {
       ElMessage.error(error || res.msg || '獲取會員列表失敗');
     }
@@ -175,15 +179,19 @@ const useFetchDataManagement = () => {
     fetchMemberListWithPaginationAndStatus();
   })
 
+  // 標籤改變時回到第一頁
+  const handleTagChange = () => handlePageChange(1);
+
   return {
     fetchConditions,
     memberRes,
     fetchMemberListWithPaginationAndStatus,
-    handlePageChange
+    handlePageChange,
+    handleTagChange
   }
 }
 
-const { fetchConditions, memberRes, fetchMemberListWithPaginationAndStatus, handlePageChange } = useFetchDataManagement();
+const { fetchConditions, memberRes, fetchMemberListWithPaginationAndStatus, handlePageChange, handleTagChange } = useFetchDataManagement();
 
 
 

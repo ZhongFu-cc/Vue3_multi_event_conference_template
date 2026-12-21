@@ -22,7 +22,9 @@
       </template>
 
       <template #search-box>
-        <el-input v-model="input" style="width: 240px" placeholder="輸入內容,Enter查詢" @input="getAttendeeList()" />
+        <el-input v-model="input" style="width: 240px; margin-right: 1rem" placeholder="輸入內容,Enter查詢"
+          @input="getAttendeeList()" />
+        <TagFilter v-model="tagIds" tag-type="attendee" @change="handleTagChange" />
       </template>
 
       <template #data-table>
@@ -151,13 +153,13 @@
 <script setup lang='ts'>
 
 import BasicComponent from '@/layout/components/Basic/index.vue'
+import TagFilter from '@/components/TagFilter/index.vue'
 
 import { ref, reactive } from 'vue'
 import { Delete, Plus } from '@element-plus/icons-vue'
 import type { FormInstance, FormRules, UploadProps, UploadUserFile } from 'element-plus'
 
-import { updateOrdersApi } from '@/api/order'
-import { batchDeleteAttendeesApi, deleteAttendeeApi, downloadAttendeeExcelApi, getAttendeeListByTagAndPaginationApi, importExcelApi } from '@/api/attendees'
+import { batchDeleteAttendeesApi, deleteAttendeeApi, downloadAttendeeExcelApi, getAttendeeListByTagAndPaginationApi, importExcelApi } from '@/api/attendee'
 
 
 //獲取路由
@@ -178,6 +180,13 @@ let memberCount = ref(0)
 
 //查詢內容
 let input = ref('')
+
+// 標籤改變時回到第一頁; 頁碼有變動時由 watch(currentPage) 重新查詢
+const tagIds = ref<string[]>([])
+const handleTagChange = () => {
+  if (currentPage.value === 1) getAttendeeList()
+  else currentPage.value = 1
+}
 
 
 
@@ -205,14 +214,10 @@ const handleSelectionChange = (val: any) => {
 
 /**------------編輯內容相關操作---------------------- */
 
-let updateMemberRegistrationFeeOrder = reactive<Record<string, any>>({
-
-})
-
 const attendeeList = reactive<any>([])
 
 const getAttendeeList = async () => {
-  let res = await getAttendeeListByTagAndPaginationApi(currentPage.value, input.value)
+  let res = await getAttendeeListByTagAndPaginationApi(currentPage.value, 10, input.value, tagIds.value)
   Object.assign(attendeeList, res.data)
 }
 

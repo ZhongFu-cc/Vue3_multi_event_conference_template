@@ -4,4 +4,6 @@ export interface MemberType {
   code: string;
   labelZh: string;
   labelEn: string;
+  /** 註冊後是否需人工審核 (0 否 / 1 是) */
+  requireReview: 0 | 1;
 }

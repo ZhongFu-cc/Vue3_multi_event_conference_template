@@ -1,5 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
+import { joinTagIds } from "@/api/tag";
 
 /**
  * 獲取單一會員
@@ -55,8 +56,8 @@ export function fetchMembersWithPaginationAndStatusApi(
   page: number,
   size: number,
   status: string,
-  queryText?: string
-  // tags?: number[]
+  queryText?: string,
+  tagIds?: string[]
 ): AxiosPromise {
   return request({
     url: "/member/tag/pagination",
@@ -66,7 +67,7 @@ export function fetchMembersWithPaginationAndStatusApi(
       size,
       queryText,
       status,
-      // tags,
+      tagIds: joinTagIds(tagIds),
     },
   });
 }
@@ -83,47 +84,7 @@ export function getMemberCountApi(): AxiosPromise {
   });
 }
 
-/**
- * 根據繳費狀態,獲取相符會員的總數
- *
- * @param status
- * @returns
- */
-export function getMemberCountByOrderStatusApi(status: string): AxiosPromise {
-  return request({
-    url: "/member/count-by-order-status",
-    method: "get",
-    params: {
-      status,
-    },
-  });
-}
 
-/**
- * 根據繳費狀態,獲取相符會員的列表
- *
- * @param page - 當前頁碼
- * @param size - 每頁大小
- * @param status - 訂單狀態（可選參數）
- * @returns
- */
-export function getMemberOrder(
-  page: number,
-  size: number,
-  status?: string,
-  queryText?: string
-): AxiosPromise {
-  return request({
-    url: "/member/member-and-order",
-    method: "get",
-    params: {
-      page,
-      size,
-      status,
-      queryText,
-    },
-  });
-}
 
 /**
  * 新增會員
@@ -151,18 +112,6 @@ export function updateMemberApi(data: any): AxiosPromise {
   });
 }
 
-/**
- * 批量更新會員
- * @param data
- * @returns
- */
-export function batchUpdateMemberApi(data: any): AxiosPromise {
-  return request({
-    url: "/member/batch",
-    method: "put",
-    data,
-  });
-}
 
 /**
  * 刪除單一會員
@@ -201,6 +150,28 @@ export function downloadMemberExcelApi(): AxiosPromise {
   });
 }
 
+/**
+ * 待審核身分的會員(分頁), queryText 可查姓名、身分證字號、E-Mail、電話
+ */
+export function getPendingReviewMembersApi(page: number, size: number, queryText?: string): AxiosPromise {
+  return request({
+    url: "/member/review/pending",
+    method: "get",
+    params: { page, size, queryText },
+  });
+}
+
+/**
+ * 審核會員身分; 不通過時 memberTypeId 必填, 且不可為需審核的身分
+ */
+export function reviewMemberApi(data: { memberId: string; approved: boolean; memberTypeId?: string }): AxiosPromise {
+  return request({
+    url: "/member/review",
+    method: "put",
+    data,
+  });
+}
+
 export function assignTagsToMember(data: any): AxiosPromise {
   return request({
     url: "/member/tag",
@@ -209,33 +180,7 @@ export function assignTagsToMember(data: any): AxiosPromise {
   });
 }
 
-export function getUnpaidMemberApi(
-  page: number,
-  country: string,
-  queryText: string
-): AxiosPromise {
-  return request({
-    url: "/member/unpaid-member",
-    method: "get",
-    params: {
-      page: page,
-      size: 10,
-      country: country,
-      queryText: queryText,
 
-    },
-  });
-}
-
-export function updateUnpaidMemberApi(memberId: string): AxiosPromise {
-  return request({
-    url: "/member/unpaid-member",
-    method: "put",
-    data: {
-      memberId: memberId,
-    },
-  });
-}
 
 export function addVipMemberApi(data: any): AxiosPromise {
   return request({
