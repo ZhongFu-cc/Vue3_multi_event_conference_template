@@ -1,13 +1,16 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
+import { joinTagIds } from "@/api/tag";
 
-export function getPaperReviewerPageApi(page: number, size: number) {
+export function getPaperReviewerPageApi(page: number, size: number, queryText?: string, tagIds?: string[]) {
   return request({
     url: "paper-reviewer/pagination",
     method: "get",
     params: {
       page: page,
       size: size,
+      queryText: queryText,
+      tagIds: joinTagIds(tagIds),
     },
   });
 }
@@ -98,7 +101,7 @@ export function paperReviewApi(data: any): AxiosPromise<any> {
   });
 }
 
-export function getReviewerScoreStatusPageApi(page: number, size: number, reviewStage: string | null): AxiosPromise<any> {
+export function getReviewerScoreStatusPageApi(page: number, size: number, reviewStage: string | null, tagIds?: string[]): AxiosPromise<any> {
   return request({
     url: `/paper-reviewer/score/pagination`,
     method: "get",
@@ -106,6 +109,7 @@ export function getReviewerScoreStatusPageApi(page: number, size: number, review
       page: page,
       size: size,
       reviewStage: reviewStage,
+      tagIds: joinTagIds(tagIds),
     }
   });
 

@@ -18,6 +18,7 @@
             <el-option value="Young Investigator"></el-option>
             <el-option value="" label="All"></el-option>
           </el-select>
+          <TagFilter v-model="tagIds" tag-type="paper" @change="handleTagChange" />
         </div>
 
         <div class="operate-btn-box">
@@ -213,6 +214,7 @@ import {
   importPaperScoreExcelApi
 } from '@/api/abstract';
 import { tryCatch } from '@/utils/tryCatch';
+import TagFilter from '@/components/TagFilter/index.vue';
 
 const currentPage = ref(1);
 const input = ref('');
@@ -220,10 +222,17 @@ const filterStatus = ref();
 const filterAbsType = ref('');
 const filterAbsProp = ref('');
 
+// 標籤改變時回到第一頁; 頁碼有變動時由 watch(currentPage) 重新查詢
+const tagIds = ref<string[]>([])
+const handleTagChange = () => {
+  if (currentPage.value === 1) getPaperList()
+  else currentPage.value = 1
+}
+
 const paperList = reactive<any>([]);
 
 const getPaperList = async () => {
-  const { res, error } = await tryCatch(getPaperPageApi(currentPage.value, 10, input.value, filterStatus.value, filterAbsType.value, filterAbsProp.value));
+  const { res, error } = await tryCatch(getPaperPageApi(currentPage.value, 10, input.value, filterStatus.value, filterAbsType.value, filterAbsProp.value, tagIds.value));
   if (error) return;
   res.data.records.forEach((item: any) => {
     item.paperFileUpload = item.paperFileUpload.filter((file: any) => file.type !== 'supplementary_material');

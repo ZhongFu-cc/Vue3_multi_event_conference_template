@@ -14,9 +14,15 @@ export interface Member {
   jobTitle: string;
   phone: string;
   receipt: string | null;
+  taxId?: string | null;
+  organizationNumber?: string | null;
+  professionalNumber?: string | null;
+  memberTypeId?: string;
+  /** 身分審核狀態, 僅查詢時回傳 */
+  reviewStatus?: "approved" | "pending" | "rejected";
   food: string;
   foodTaboo: string;
-  category: number;
+  category?: number;
   categoryExtra?: string | null;
   status: number;
   amount?: number;
@@ -42,6 +48,9 @@ export interface PutMemberForAdminInterface {
   phone: string | null;
   remark: string | null;
   receipt: string | null;
+  taxId: string | null;
+  organizationNumber: string | null;
+  professionalNumber: string | null;
   food: string;
   foodTaboo: string;
 }

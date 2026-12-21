@@ -1,5 +1,4 @@
 import request from "@/utils/request";
-import AttendeesHistory from "@/views/member/attendeesHistory.vue";
 import { AxiosPromise } from "axios";
 
 export function checkinApi(data: any): AxiosPromise {
@@ -12,7 +11,7 @@ export function checkinApi(data: any): AxiosPromise {
 
 export function getCheckDataApi(): AxiosPromise {
   return request({
-    url: "/attendees/stats",
+    url: "/attendee/stats",
     method: "get",
   });
 }

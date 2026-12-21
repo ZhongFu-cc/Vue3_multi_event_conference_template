@@ -1,5 +1,6 @@
 import request from "@/utils/request";
 import { AxiosPromise } from "axios";
+import { joinTagIds } from "@/api/tag";
 
 export function getPaperPageApi(
   page: number,
@@ -7,7 +8,8 @@ export function getPaperPageApi(
   queryText?: string,
   status?: number,
   absType?: string,
-  absProp?: string
+  absProp?: string,
+  tagIds?: string[]
 ) {
   return request({
     url: "/paper/pagination",
@@ -19,6 +21,7 @@ export function getPaperPageApi(
       status: status,
       absType: absType,
       absProp: absProp,
+      tagIds: joinTagIds(tagIds),
     },
   });
 }

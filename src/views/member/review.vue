@@ -4,12 +4,10 @@
     <BasicComponent title="繳費確認管理" :totalCount="memberList.total + '人'">
       <template #search-box>
         <div class="search-bar">
-          <el-input v-model="input" style="width: 300px" placeholder="輸入內容,Enter查詢"
-            @input="getMember(currentPage, 10)" />
-
-          <el-select v-model="country" class="filter-status" placeholder="請選擇" @change="getMember(currentPage, 10)">
-            <el-option v-for="country in countryOptions" :label="country.label" :value="country.value" />
+          <el-select v-model="eventId" class="filter-status" placeholder="請選擇活動" style="width: 240px">
+            <el-option v-for="event in eventList" :key="event.eventId" :label="event.title" :value="event.eventId" />
           </el-select>
+          <el-input v-model="input" style="width: 300px" placeholder="輸入內容,Enter查詢" @input="onSearch" />
         </div>
       </template>
 
@@ -32,149 +30,79 @@
 import BasicComponent from '@/layout/components/Basic/index.vue'
 
 import { ref, reactive } from 'vue'
-import { getMemberCountByOrderStatusApi, getUnpaidMemberApi, updateUnpaidMemberApi } from '@/api/member'
+import { fetchEventListApi, getEventUnpaidMembersApi } from '@/api/event'
+import { manualApproveOrderApi } from '@/api/order'
+import { tryCatch } from '@/utils/tryCatch'
 import MemberTable from './components/MemberTable.vue'
-
-/**--------------顯示數據相關---------------------------- */
 
 //設定分頁組件,currentPage當前頁數
 let currentPage = ref(1)
 
-//獲取未審核的同意書
-let memberCount = ref(0)
-
 //查詢內容
 let input = ref('')
-//查詢國家
-let country = ref('Taiwan')
 
-let countryOptions = ref([
-  { label: '台灣', value: 'Taiwan' },
-  { label: '外國', value: 'Foreign' },
-])
+//活動列表及當前選擇的活動
+const eventList = ref<any[]>([])
+const eventId = ref<string | number>('')
 
-
-//獲取未審核的同意書List
+//未繳費名單
 let memberList = reactive<Record<string, any>>({})
 
+const getEventList = async () => {
+  const { res, error }: any = await tryCatch(fetchEventListApi())
+  if (error || !res) return
+  eventList.value = res.data || []
+  if (eventList.value.length > 0) {
+    eventId.value = eventList.value[0].eventId
+  }
+}
 
 const getMember = async (page: number, size: number) => {
-  // let res = await getMemberOrder(page, size, "1", input.value)
-  let res = await getUnpaidMemberApi(page, country.value, input.value);
+  if (!eventId.value) return
+  const { res, error }: any = await tryCatch(getEventUnpaidMembersApi(eventId.value, page, size, input.value))
+  if (error || !res) return
   Object.assign(memberList, res.data)
 }
 
-const getMemberCount = async () => {
-  let res = await getMemberCountByOrderStatusApi("1")
-  memberCount.value = res.data
+const onSearch = () => {
+  if (currentPage.value === 1) {
+    getMember(1, 10)
+  } else {
+    currentPage.value = 1
+  }
 }
 
-
 //監聽當前頁數的變化,如果有更動就call API 獲取數組數據
-watch(currentPage, (value, oldValue) => {
+watch(currentPage, (value) => {
   getMember(value, 10)
 })
 
-/** --------- 審核通過/駁回 相關variable及function -------------- */
+//切換活動時回到第一頁並重新取得名單
+watch(eventId, () => {
+  onSearch()
+})
 
-const updateUnpaidMember = async (memberId: string) => {
-  let res: any = await updateUnpaidMemberApi(memberId)
-  if (res.code === 200) {
-    ElMessage.success("審核通過")
-    getMember(currentPage.value, 10)
-  } else {
-    ElMessage.error(res.msg)
+/** --------- 審核通過 -------------- */
+
+const updateUnpaidMember = async (ordersId: number | string) => {
+  try {
+    await ElMessageBox.confirm('確定要核准此筆訂單為已付款嗎？', '確認核准', {
+      confirmButtonText: '確定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+  } catch {
+    return
   }
+  const { res, error }: any = await tryCatch(manualApproveOrderApi(ordersId))
+  if (error || !res) return
+  ElMessage.success("審核通過")
+  getMember(currentPage.value, 10)
 }
 
 /**-------------------掛載頁面時執行-------------------- */
 
 onMounted(() => {
-  getMemberCount()
-  getMember(1, 10)
+  getEventList()
 })
-
-
-
-
 </script>
-
-<style scoped lang="scss">
-.member-section {
-  width: 95%;
-  margin: 0 auto;
-
-  .member-card {
-    margin-top: 2%;
-    margin-bottom: 2%;
-  }
-
-  h1 {
-    text-align: center;
-    font-size: 2rem;
-    margin: 1% 0;
-  }
-}
-
-
-
-
-.function-bar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  text-align: right;
-  margin-bottom: 1%;
-
-
-  .display-count {
-    margin-left: 1%;
-  }
-
-}
-
-.search-bar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  margin-left: 1%;
-}
-
-.news-table {
-  width: 100%;
-  height: auto;
-}
-
-
-.news-pagination {
-  margin-top: 1%;
-  margin-bottom: 1%;
-}
-
-/**
-  使用Vue3 element plus 專屬的改變UI組件CSS 寫法 '深層覆蓋'
-  分頁組件引入盒子,重置分頁組件CSS */
-:deep(.el-pagination) {
-
-  justify-content: center;
-
-  //重製將分頁組件背景色調為 '無'
-  .el-pager li {
-    background: none !important;
-  }
-
-  //按鈕背景色改成 '無'
-  button {
-    background: none !important;
-  }
-
-  &+& {
-    margin-top: 10px;
-  }
-
-  .example-demonstration {
-    margin-bottom: 16px;
-  }
-
-}
-</style>

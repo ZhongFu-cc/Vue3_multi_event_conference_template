@@ -108,6 +108,11 @@ export const idCardRules = [
   { required: true, validator: checkIdCard, trigger: "blur" },
 ];
 
+// 統一編號: 空白或 8 位數字
+export const taxIdRules = [
+  { pattern: /^$|^\d{8}$/, message: "統一編號須為 8 位數字", trigger: "blur" },
+];
+
 export const categoryRules = [
   { required: true, message: "會員類別不能為空", trigger: "change" },
 ];

@@ -11,16 +11,23 @@
           <span v-else>{{ scope.row.firstName }} {{ scope.row.lastName }}</span>
         </template>
       </el-table-column>
-      <el-table-column v-if="!isIndexView" label="繳費金額" width="150" prop="amount"></el-table-column>
+      <el-table-column v-if="!isIndexView" prop="orderEventTitles" label="訂單內容" min-width="180"
+        show-overflow-tooltip />
+      <el-table-column v-if="!isIndexView" prop="originalTotalAmount" label="原價" width="100" />
+      <el-table-column v-if="!isIndexView" prop="totalDiscountAmount" label="折扣" width="100" />
+      <el-table-column v-if="!isIndexView" prop="totalAmount" label="應付金額" width="110" />
+      <el-table-column v-if="!isIndexView" prop="orderStatus" label="訂單狀態" width="120">
+        <template #default="scope">
+          <el-tag v-if="scope.row.orderStatus" :type="orderStatusMap[scope.row.orderStatus]?.type">
+            {{ orderStatusMap[scope.row.orderStatus]?.label || scope.row.orderStatus }}
+          </el-tag>
+          <span v-else>無訂單</span>
+        </template>
+      </el-table-column>
       <el-table-column prop="email" label="信箱" width="250" />
       <el-table-column prop="country" label="國家" width="100" />
       <el-table-column prop="remitAccountLast5" label="帳戶後五碼" width="100" />
       <!-- <el-table-column v-if="!isIndexView" prop="idCard" label="身分證字號" width="200" /> -->
-      <el-table-column v-if="!isIndexView" prop="category" label="會員類別" width="200">
-        <template #default="scope">
-          {{ memberEnums[scope.row.category] }}
-        </template>
-      </el-table-column>
       <el-table-column v-if="!isIndexView" prop="phone" label="手機" width="140" />
 
       <el-table-column v-if="isIndexView" prop="status" label="繳費狀態" width="120">
@@ -29,6 +36,15 @@
           <span v-else-if="scope.row.status == 2" style="color: green;">繳費成功</span>
           <span v-else-if="scope.row.status == 3" style="color: red;">繳費失敗</span>
           <span v-else>未繳費</span>
+        </template>
+      </el-table-column>
+
+      <el-table-column v-if="isIndexView" prop="reviewStatus" label="身分審核" width="110">
+        <template #default="scope">
+          <el-tag v-if="reviewStatusMap[scope.row.reviewStatus]" effect="dark"
+            :type="reviewStatusMap[scope.row.reviewStatus].type">
+            {{ reviewStatusMap[scope.row.reviewStatus].label }}
+          </el-tag>
         </template>
       </el-table-column>
 
@@ -71,7 +87,8 @@
           </div>
 
           <div v-else>
-            <el-button type="primary" size="small" @click="emits('update-unpaid-member', scope.row.memberId)">
+            <el-button type="primary" size="small" :disabled="!scope.row.ordersId"
+              @click="emits('update-unpaid-member', scope.row.ordersId)">
               通過
             </el-button>
           </div>
@@ -82,7 +99,6 @@
 </template>
 <script setup lang='ts'>
 import { Member } from '@/api/member/type';
-import { memberEnums } from '@/enums/MemberEnum';
 import { useAppStore } from '@/store';
 
 const props = defineProps<{
@@ -99,6 +115,19 @@ const findFirstVaildTag = (tagList: any) => {
     }
   }
   return '';
+}
+
+const orderStatusMap: Record<string, { label: string, type: 'info' | 'warning' | 'success' | 'danger' }> = {
+  'unpaid': { label: '未付款', type: 'info' },
+  'pending-confirmation': { label: '付款-待確認', type: 'warning' },
+  'payment-success': { label: '付款完成', type: 'success' },
+  'payment-failed': { label: '付款失敗', type: 'danger' },
+}
+
+const reviewStatusMap: Record<string, { label: string, type: 'warning' | 'success' | 'danger' }> = {
+  'approved': { label: '通過', type: 'success' },
+  'pending': { label: '待審核', type: 'warning' },
+  'rejected': { label: '不通過', type: 'danger' },
 }
 
 const isDevice = computed(() => useAppStore().device === 'mobile' ? true : false);

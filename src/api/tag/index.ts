@@ -8,6 +8,20 @@ export function getAllTagsApi(): AxiosPromise {
   });
 }
 
+export type TagType = "member" | "attendee" | "paper" | "paper-reviewer";
+
+/** 取得某一類別的全部標籤, 作為列表的篩選選項 */
+export function getTagsByTypeApi(tagType: TagType): AxiosPromise {
+  return request({
+    url: "/tag",
+    method: "get",
+    params: { tagType },
+  });
+}
+
+/** tagIds 以逗號串接; axios 預設的 tagIds[]= 格式後端收不到 */
+export const joinTagIds = (tagIds?: string[]) => tagIds?.length ? tagIds.join(",") : undefined;
+
 export function getTagsByPaginationApi(
   page: number,
   size: number,
@@ -87,7 +101,7 @@ export function findMemberIdListByTagIdApi(tagId: string): AxiosPromise {
 
 export function findAttendeesIdListByTagIdApi(tagId: string): AxiosPromise {
   return request({
-    url: `/tag/attendees/${tagId}`,
+    url: `/attendee/tag/${tagId}`,
     method: "get",
   });
 }
