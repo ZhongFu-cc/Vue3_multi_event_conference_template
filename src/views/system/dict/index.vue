@@ -34,7 +34,7 @@
         <el-table-column fixed="right" label="操作" align="center" width="220">
           <template #default="scope">
             <el-button type="primary" link size="small"
-              @click.stop="openDictDialog(scope.row)"><i-ep-Collection />字典数据</el-button>
+              @click.stop="openDictDialog(scope.row as DictTypePageVO)"><i-ep-Collection />字典数据</el-button>
             <el-button v-hasPerm="['sys:dict_type:edit']" type="primary" link size="small"
               @click.stop="openDialog(scope.row.id)"><i-ep-edit />编辑</el-button>
             <el-button v-hasPerm="['sys:dict_type:delete']" type="primary" link size="small"

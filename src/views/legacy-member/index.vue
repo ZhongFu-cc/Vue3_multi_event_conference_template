@@ -29,7 +29,7 @@
           <el-table-column type="selection" width="45" />
           <el-table-column prop="sourceYear" label="年份" width="80" />
           <el-table-column label="姓名" min-width="150">
-            <template #default="{ row }">{{ displayName(row) }}</template>
+            <template #default="{ row }">{{ displayName(row as LegacyMember) }}</template>
           </el-table-column>
           <el-table-column prop="idCard" label="身分證字號/護照號碼" min-width="170" />
           <el-table-column prop="email" label="E-Mail" min-width="220" show-overflow-tooltip />
@@ -43,8 +43,8 @@
           </el-table-column>
           <el-table-column fixed="right" label="操作" width="130">
             <template #default="{ row }">
-              <el-button type="primary" link @click="openDetail(row)">檢視</el-button>
-              <el-button type="danger" link @click="remove(row)">刪除</el-button>
+              <el-button type="primary" link @click="openDetail(row as LegacyMember)">檢視</el-button>
+              <el-button type="danger" link @click="remove(row as LegacyMember)">刪除</el-button>
             </template>
           </el-table-column>
         </el-table>

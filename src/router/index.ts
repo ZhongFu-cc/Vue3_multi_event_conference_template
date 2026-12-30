@@ -72,6 +72,56 @@ export const constantRoutes: RouteRecordRaw[] = [
 
 export const adminDynamicRoutes: RouteRecordRaw[] = [
   {
+    path: "/event",
+    component: Layout,
+    name: "event",
+
+    meta: {
+      title: "活動管理",
+      icon: "el-icon-Avatar",
+      keepAlive: true,
+      alwaysShow: false,
+    },
+    children: [
+      {
+        path: "/member-type-page",
+        component: () => import("@/views/member-type/index.vue"),
+        name: "memberTypeList",
+        meta: {
+          title: "開放身分類型",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+      {
+        path: "/event-page",
+        component: () => import("@/views/event/index.vue"),
+        name: "eventList",
+        meta: {
+          title: "活動列表",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+      {
+        path: "/promo-campaign-page",
+        component: () => import("@/views/promo-campaign/index.vue"),
+        name: "promoCampaignList",
+        meta: {
+          title: "優惠碼",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          keepAlive: true,
+        },
+      },
+    ],
+  },
+  {
     path: "/member",
     component: Layout,
     name: "member",
@@ -158,31 +208,6 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
     ]
   },
   {
-    path: "/sponsor",
-    component: Layout,
-    name: "sponsorManage",
-    meta: {
-      title: "贊助商管理",
-      icon: "el-icon-Medal",
-      keepAlive: true,
-      alwaysShow: false,
-    },
-    children: [
-      {
-        path: "/sponsor-page",
-        component: () => import("@/views/sponsor/index.vue"),
-        name: "sponsorPage",
-        meta: {
-          title: "贊助商列表",
-          icon: "el-icon-Medal",
-          hidden: false,
-          roles: ["ADMIN"],
-          keepAlive: true,
-        },
-      },
-    ],
-  },
-  {
     path: "/payment-center",
     component: Layout,
     name: "paymentCenter",
@@ -220,76 +245,23 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
     ],
   },
   {
-    path: "/event",
+    path: "/sponsor",
     component: Layout,
-    name: "event",
-
+    name: "sponsorManage",
     meta: {
-      title: "活動管理",
-      icon: "el-icon-Avatar",
+      title: "贊助商管理",
+      icon: "el-icon-Medal",
       keepAlive: true,
       alwaysShow: false,
     },
     children: [
       {
-        path: "/event-page",
-        component: () => import("@/views/event/index.vue"),
-        name: "eventList",
+        path: "/sponsor-page",
+        component: () => import("@/views/sponsor/index.vue"),
+        name: "sponsorPage",
         meta: {
-          title: "活動列表",
-          icon: "el-icon-Edit",
-          hidden: false,
-          roles: ["ADMIN"],
-          keepAlive: true,
-        },
-      },
-    ],
-  },
-  {
-    path: "/member-type",
-    component: Layout,
-    name: "memberType",
-
-    meta: {
-      title: "會員類型管理",
-      icon: "el-icon-Avatar",
-      keepAlive: true,
-      alwaysShow: false,
-    },
-    children: [
-      {
-        path: "/member-type-page",
-        component: () => import("@/views/member-type/index.vue"),
-        name: "memberTypeList",
-        meta: {
-          title: "會員類型列表",
-          icon: "el-icon-Edit",
-          hidden: false,
-          roles: ["ADMIN"],
-          keepAlive: true,
-        },
-      },
-    ],
-  },
-  {
-    path: "/promo-campaign",
-    component: Layout,
-    name: "promoCampaign",
-
-    meta: {
-      title: "優惠碼管理",
-      icon: "el-icon-Avatar",
-      keepAlive: true,
-      alwaysShow: false,
-    },
-    children: [
-      {
-        path: "/promo-campaign-page",
-        component: () => import("@/views/promo-campaign/index.vue"),
-        name: "promoCampaignList",
-        meta: {
-          title: "優惠碼列表",
-          icon: "el-icon-Edit",
+          title: "贊助商列表",
+          icon: "el-icon-Medal",
           hidden: false,
           roles: ["ADMIN"],
           keepAlive: true,

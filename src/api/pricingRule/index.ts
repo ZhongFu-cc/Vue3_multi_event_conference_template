@@ -51,3 +51,10 @@ export function updatePricingRuleApi(data: PricingRule) {
     data
   });
 }
+
+export function deletePricingRuleApi(pricingRuleId: string) {
+  return request({
+    url: `${BASE_URL}/${pricingRuleId}`,
+    method: "delete"
+  });
+}

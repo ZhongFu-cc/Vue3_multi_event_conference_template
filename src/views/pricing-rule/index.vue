@@ -2,7 +2,10 @@
   <div>
     <BasicComponent title="價格策略設置">
       <template #option-box>
-        <el-button type="primary" @click="createPricingRuleDialogState.open()">新增價格策略</el-button>
+        <div class="btn-box">
+          <el-button @click="router.push('/event-page')">返回</el-button>
+          <el-button type="primary" @click="createPricingRuleDialogState.open()">新增價格策略</el-button>
+        </div>
       </template>
 
       <template #data-table>
@@ -58,9 +61,10 @@
                 <template #default="{ row }">{{ row.dateFrom }} ~ {{ row.dateTo }}</template>
               </el-table-column>
               <el-table-column prop="amount" label="金額" width="110"></el-table-column>
-              <el-table-column label="操作" width="100">
+              <el-table-column label="操作" width="140">
                 <template #default="{ row }">
                   <el-button type="primary" link @click="createPricingRuleDialogState.open(row.pricingRuleId)">編輯</el-button>
+                  <el-button type="danger" link @click="removePricingRule(row as PricingRule)">刪除</el-button>
                 </template>
               </el-table-column>
             </el-table>
@@ -80,7 +84,7 @@
   </div>
 </template>
 <script lang="ts" setup>
-import { existPricingRuleApi, fetchPricingTableApi, fetchPricingRuleListApi } from '@/api/pricingRule';
+import { deletePricingRuleApi, existPricingRuleApi, fetchPricingTableApi, fetchPricingRuleListApi } from '@/api/pricingRule';
 import { fetchMemberTypeListApi } from '@/api/memberType';
 import type { MemberType } from '@/api/memberType/type';
 import { PriceDashboard, PricingRule } from '@/api/pricingRule/type';
@@ -88,10 +92,11 @@ import BasicComponent from '@/layout/components/Basic/index.vue'
 import CreatePricingRuleComponent from './components/CreatePricingRule.vue'
 import { useAppStore } from '@/store';
 import { tryCatch } from '@/utils/tryCatch';
-import { ElNotification } from 'element-plus';
+import { ElMessageBox, ElNotification } from 'element-plus';
 import { useCheckStateStore } from '@/store/modules/checkState';
 
 const route = useRoute()
+const router = useRouter()
 const eventId = ref<string>(route.params.eventId as string)
 const device = useAppStore().device;
 const checkStatusStore = useCheckStateStore();
@@ -163,6 +168,22 @@ const createPricingRuleDialogState = reactive<{
     fetchPricingRuleList();
   }
 })
+
+const removePricingRule = (row: PricingRule) => {
+  ElMessageBox.confirm(`確定要刪除價格規則「${row.alias}」嗎？`, '警告', {
+    confirmButtonText: '確定',
+    cancelButtonText: '取消',
+    type: 'warning',
+  }).then(async () => {
+    // 失敗訊息 (例如規則已被訂單使用) 由 request 攔截器統一顯示
+    const { error } = await tryCatch(deletePricingRuleApi(row.pricingRuleId));
+    if (error) return;
+
+    ElNotification.success({ title: '成功', message: '價格規則已刪除' });
+    fetchPricingTable();
+    fetchPricingRuleList();
+  }).catch(() => { /* 使用者取消 */ });
+}
 
 const existPricingRule = async () => {
   const { res, error }: any = await tryCatch(existPricingRuleApi());

@@ -7,7 +7,7 @@ import { joinTagIds } from "@/api/tag";
  * @param id
  * @returns
  */
-export function getMemberApi(id: number): AxiosPromise {
+export function getMemberApi(id: string): AxiosPromise {
   return request({
     url: `/member/${id}`,
     method: "get",

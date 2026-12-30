@@ -2,8 +2,10 @@
   <div>
     <BasicComponent title="團體優惠設置" :total-count="ruleList.length + '條規則'">
       <template #option-box>
-        <el-button @click="router.back()">返回</el-button>
-        <el-button type="primary" @click="openDialog()">新增團體優惠</el-button>
+        <div class="btn-box">
+          <el-button @click="router.back()">返回</el-button>
+          <el-button type="primary" @click="openDialog()">新增團體優惠</el-button>
+        </div>
       </template>
 
       <template #data-table>
@@ -25,8 +27,8 @@
           </el-table-column>
           <el-table-column label="操作" width="140">
             <template #default="{ row }">
-              <el-button type="primary" link @click="openDialog(row)">編輯</el-button>
-              <el-button type="danger" link @click="remove(row)">刪除</el-button>
+              <el-button type="primary" link @click="openDialog(row as GroupDiscountRule)">編輯</el-button>
+              <el-button type="danger" link @click="remove(row as GroupDiscountRule)">刪除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -123,7 +125,7 @@ const save = async () => {
   const request = editingId.value
     ? updateGroupDiscountRuleApi({ groupDiscountRuleId: editingId.value, ...form })
     : createGroupDiscountRuleApi({ eventId, ...form })
-  const { res, error }: any = await tryCatch(request)
+  const { res, error }: any = await tryCatch<any>(request)
   isSaving.value = false
 
   if (error || res.code !== 200) {

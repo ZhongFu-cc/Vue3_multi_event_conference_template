@@ -30,8 +30,8 @@
           <el-table-column prop="remark" label="備註" min-width="200" show-overflow-tooltip />
           <el-table-column fixed="right" label="操作" width="130">
             <template #default="{ row }">
-              <el-button type="primary" link @click="openForm(row)">編輯</el-button>
-              <el-button type="danger" link @click="remove([row])">刪除</el-button>
+              <el-button type="primary" link @click="openForm(row as SocietyMember)">編輯</el-button>
+              <el-button type="danger" link @click="remove([row as SocietyMember])">刪除</el-button>
             </template>
           </el-table-column>
         </el-table>

@@ -17,7 +17,7 @@
             </template>
           </el-table-column>
           <el-table-column label="折扣" min-width="140">
-            <template #default="{ row }">{{ discountText(row) }}</template>
+            <template #default="{ row }">{{ discountText(row as PromoCampaign) }}</template>
           </el-table-column>
           <el-table-column label="使用期間" min-width="180">
             <template #default="{ row }">{{ row.dateFrom || '不限' }} ~ {{ row.dateTo || '不限' }}</template>
@@ -40,8 +40,8 @@
           <el-table-column label="操作" width="290">
             <template #default="{ row }">
               <el-button type="primary" link @click="campaignDialogState.open(row.promoCampaignId)">編輯</el-button>
-              <el-button type="primary" link @click="assignDialogState.open(row)">適用活動</el-button>
-              <el-button type="primary" link @click="codesDialogState.open(row)">查看碼</el-button>
+              <el-button type="primary" link @click="assignDialogState.open(row as PromoCampaign)">適用活動</el-button>
+              <el-button type="primary" link @click="codesDialogState.open(row as PromoCampaign)">查看碼</el-button>
               <el-button type="danger" link @click="deleteCampaign(row.promoCampaignId)">刪除</el-button>
             </template>
           </el-table-column>

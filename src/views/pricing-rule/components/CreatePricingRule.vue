@@ -140,7 +140,7 @@ const createPricingRule = async (formEl: FormInstance | undefined) => {
 
   formEl.validate(async (valid: any) => {
     if (valid) {
-      const { res, error }: any = await tryCatch(
+      const { res, error }: any = await tryCatch<any>(
         isEdit.value
           ? updatePricingRuleApi(pricingRule as PricingRule)
           : createPricingRuleApi(pricingRule)
