@@ -98,7 +98,7 @@ import BasicComponent from '@/layout/components/Basic/index.vue'
 
 import { ref, reactive } from 'vue'
 import { Delete, Plus } from '@element-plus/icons-vue'
-import { fetchMembersWithPaginationAndStatusApi, updateMemberApi, deleteMemberApi, batchDeleteMemberApi, downloadMemberExcelApi, assignTagsToMember } from '@/api/member'
+import { fetchMembersWithPaginationAndStatusApi, updateMemberApi, deleteMemberApi, batchDeleteMemberApi, downloadMemberExcelApi, getMemberApi, assignTagsToMember } from '@/api/member'
 import { getAllTagsApi } from '@/api/tag'
 
 
@@ -281,8 +281,10 @@ const updateMemberDrawerState = ref<DrawerState>({
   isOpen: false,
   width: computed(() => (useAppStore().device === 'mobile') ? '90%' : '45%'),
   openDrawer: (member: Member) => {
+    // 每次都換成新物件, 表單才會重新帶入目前這位會員的資料
+    updateMemberForm.value = { ...member }
     updateMemberDrawerState.value.isOpen = true
-    Object.assign(updateMemberForm, member)
+    fillMemberTypeId(member.memberId!)
   },
   closeDrawer: () => {
     updateMemberDrawerState.value.isOpen = false
@@ -291,7 +293,7 @@ const updateMemberDrawerState = ref<DrawerState>({
 
 //編輯的表單元素本身
 
-let updateMemberForm = reactive<Member>({
+const updateMemberForm = ref<Member>({
   memberId: "",
   email: "",
   chineseName: "",
@@ -313,6 +315,15 @@ let updateMemberForm = reactive<Member>({
   tagList: [],
   countryCode: "",
 })
+
+// 列表 API 不含 memberTypeId, 需另查單一會員才能顯示會員類別
+const fillMemberTypeId = async (memberId: string) => {
+  const { res, error }: any = await tryCatch(getMemberApi(memberId));
+  if (error || !res?.data) return;
+  // 等待期間可能已切換到另一位會員
+  if (updateMemberForm.value.memberId !== memberId) return;
+  updateMemberForm.value.memberTypeId = res.data.memberTypeId;
+}
 
 
 // 更新資料

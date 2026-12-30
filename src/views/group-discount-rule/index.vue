@@ -2,8 +2,10 @@
   <div>
     <BasicComponent title="團體優惠設置" :total-count="ruleList.length + '條規則'">
       <template #option-box>
-        <el-button @click="router.back()">返回</el-button>
-        <el-button type="primary" @click="openDialog()">新增團體優惠</el-button>
+        <div class="btn-box">
+          <el-button @click="router.back()">返回</el-button>
+          <el-button type="primary" @click="openDialog()">新增團體優惠</el-button>
+        </div>
       </template>
 
       <template #data-table>

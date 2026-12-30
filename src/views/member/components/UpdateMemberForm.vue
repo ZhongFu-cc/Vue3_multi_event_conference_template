@@ -69,7 +69,7 @@
         </el-form-item>
 
         <el-form-item label="會員類別">
-          <el-input v-model="memberEnums[props.memberData.category]" disabled />
+          <el-input :model-value="memberTypeLabel" disabled />
         </el-form-item>
 
         <el-form-item label="補充類別">
@@ -94,7 +94,9 @@
 import { PutMemberForAdminInterface } from '@/api/member/type';
 import { FormInstance } from 'element-plus';
 import countriesData from '@/assets/data/countries.json'
-import { memberEnums } from '@/enums/MemberEnum';
+import { fetchMemberTypeListApi } from '@/api/memberType';
+import type { MemberType } from '@/api/memberType/type';
+import { tryCatch } from '@/utils/tryCatch';
 import { taxIdRules } from '@/utils/rules';
 
 const countries = ref(countriesData)
@@ -105,6 +107,17 @@ const emits = defineEmits(['updateMember']);
 const props = defineProps<{
   memberData: any;
 }>();
+
+// 後端以 memberTypeId 記錄會員身分
+const memberTypeList = ref<MemberType[]>([]);
+const memberTypeLabel = computed(() =>
+  memberTypeList.value.find(type => type.memberTypeId === props.memberData.memberTypeId)?.labelZh ?? ''
+);
+onMounted(async () => {
+  const { res, error }: any = await tryCatch(fetchMemberTypeListApi());
+  if (error || !res) return;
+  memberTypeList.value = res.data || [];
+});
 
 
 const updateFormRef = ref<FormInstance>();
