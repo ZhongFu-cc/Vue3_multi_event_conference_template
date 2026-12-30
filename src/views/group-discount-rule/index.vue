@@ -27,8 +27,8 @@
           </el-table-column>
           <el-table-column label="操作" width="140">
             <template #default="{ row }">
-              <el-button type="primary" link @click="openDialog(row)">編輯</el-button>
-              <el-button type="danger" link @click="remove(row)">刪除</el-button>
+              <el-button type="primary" link @click="openDialog(row as GroupDiscountRule)">編輯</el-button>
+              <el-button type="danger" link @click="remove(row as GroupDiscountRule)">刪除</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -125,7 +125,7 @@ const save = async () => {
   const request = editingId.value
     ? updateGroupDiscountRuleApi({ groupDiscountRuleId: editingId.value, ...form })
     : createGroupDiscountRuleApi({ eventId, ...form })
-  const { res, error }: any = await tryCatch(request)
+  const { res, error }: any = await tryCatch<any>(request)
   isSaving.value = false
 
   if (error || res.code !== 200) {

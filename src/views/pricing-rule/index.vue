@@ -64,7 +64,7 @@
               <el-table-column label="操作" width="140">
                 <template #default="{ row }">
                   <el-button type="primary" link @click="createPricingRuleDialogState.open(row.pricingRuleId)">編輯</el-button>
-                  <el-button type="danger" link @click="removePricingRule(row)">刪除</el-button>
+                  <el-button type="danger" link @click="removePricingRule(row as PricingRule)">刪除</el-button>
                 </template>
               </el-table-column>
             </el-table>

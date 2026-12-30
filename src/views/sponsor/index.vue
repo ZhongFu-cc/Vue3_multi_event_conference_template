@@ -38,8 +38,8 @@
           <el-table-column prop="sort" label="排序" width="90" />
           <el-table-column fixed="right" label="操作" width="130">
             <template #default="{ row }">
-              <el-button type="primary" link @click="openForm(row)">編輯</el-button>
-              <el-button type="danger" link @click="remove(row)">刪除</el-button>
+              <el-button type="primary" link @click="openForm(row as Sponsor)">編輯</el-button>
+              <el-button type="danger" link @click="remove(row as Sponsor)">刪除</el-button>
             </template>
           </el-table-column>
         </el-table>

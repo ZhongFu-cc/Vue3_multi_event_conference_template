@@ -15,7 +15,7 @@
         <el-table v-loading="isLoading" :data="records">
           <template #empty><el-empty description="目前沒有待審核的會員" /></template>
           <el-table-column label="姓名" min-width="150">
-            <template #default="{ row }">{{ displayName(row) }}</template>
+            <template #default="{ row }">{{ displayName(row as PendingMember) }}</template>
           </el-table-column>
           <el-table-column label="申請身分" min-width="130">
             <template #default="{ row }">
@@ -30,8 +30,8 @@
           <el-table-column prop="phone" label="電話" min-width="150" />
           <el-table-column fixed="right" label="操作" width="150">
             <template #default="{ row }">
-              <el-button type="success" link @click="approve(row)">通過</el-button>
-              <el-button type="danger" link @click="openReject(row)">不通過</el-button>
+              <el-button type="success" link @click="approve(row as PendingMember)">通過</el-button>
+              <el-button type="danger" link @click="openReject(row as PendingMember)">不通過</el-button>
             </template>
           </el-table-column>
         </el-table>

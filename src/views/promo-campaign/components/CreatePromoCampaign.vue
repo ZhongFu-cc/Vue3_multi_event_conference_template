@@ -170,7 +170,7 @@ const submit = async (formEl: FormInstance | undefined) => {
       request = addPromoCampaignApi(payload);
     }
 
-    const { res, error }: any = await tryCatch(request);
+    const { res, error }: any = await tryCatch<any>(request);
 
     if (error || res.code !== 200) {
       ElNotification.error({
