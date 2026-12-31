@@ -108,6 +108,19 @@ export const adminDynamicRoutes: RouteRecordRaw[] = [
         },
       },
       {
+        path: "/event-exclusive-group-page",
+        component: () => import("@/views/event-exclusive-group/index.vue"),
+        name: "eventExclusiveGroupList",
+        meta: {
+          title: "活動互斥設定",
+          icon: "el-icon-Edit",
+          hidden: false,
+          roles: ["ADMIN"],
+          // 不快取, 每次進入都取得最新的活動名稱
+          keepAlive: false,
+        },
+      },
+      {
         path: "/promo-campaign-page",
         component: () => import("@/views/promo-campaign/index.vue"),
         name: "promoCampaignList",

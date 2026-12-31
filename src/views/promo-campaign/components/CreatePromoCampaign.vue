@@ -14,6 +14,31 @@
         </el-form-item>
 
         <el-form-item label="折扣類型" prop="discountType">
+          <template #label>
+            <span class="label-with-help">
+              折扣類型
+              <el-tooltip effect="light" placement="right">
+                <template #content>
+                  <div class="discount-help">
+                    <p>範例：報名 A 場 1000 元、B 場 2000 元，原價共 3000 元</p>
+                    <dl>
+                      <template v-for="opt in discountTypeOptions" :key="opt.value">
+                        <dt>{{ opt.label }}</dt>
+                        <dd>{{ opt.description }}</dd>
+                        <dd class="example">{{ opt.example }}</dd>
+                      </template>
+                    </dl>
+                    <p>百分比填的是「減免」的比例：打 8 折請填 20，不是 80。</p>
+                    <p>每場折扣最多折到該場票價，多的不會折到其他場；</p>
+                    <p>訂單總額折扣最多折到 0 元。</p>
+                  </div>
+                </template>
+                <el-icon class="help-icon" tabindex="0" aria-label="折扣類型說明">
+                  <QuestionFilled />
+                </el-icon>
+              </el-tooltip>
+            </span>
+          </template>
           <el-select v-model="form.discountType" placeholder="請選擇折扣類型" style="width: 100%">
             <el-option v-for="opt in discountTypeOptions" :key="opt.value" :label="opt.label" :value="opt.value" />
           </el-select>
@@ -69,6 +94,7 @@ import { fetchEventListApi } from '@/api/event';
 import type { Event } from '@/api/event/type';
 import { tryCatch } from '@/utils/tryCatch';
 import { ElNotification, FormInstance, FormRules } from 'element-plus';
+import { QuestionFilled } from '@element-plus/icons-vue';
 
 const props = defineProps<{
   promoCampaignId?: string | null
@@ -78,12 +104,33 @@ const emits = defineEmits(['promoCampaignSaved', 'cancel']);
 
 const isEdit = computed(() => !!props.promoCampaignId);
 
+// 說明與範例對應後端 PromoCodeHelper 的算法, 範例皆以 A 場 1000 元 + B 場 2000 元計算
 const discountTypeOptions = [
-  { value: 'free', label: '免費' },
-  { value: 'amount', label: '每場活動折固定金額' },
-  { value: 'percent', label: '每場活動折百分比' },
-  { value: 'all_amount', label: '訂單總額折固定金額' },
-  { value: 'all_percent', label: '訂單總額折百分比' },
+  {
+    value: 'free', label: '免費',
+    description: '適用的活動全部免費，不需填寫折扣。',
+    example: '適用全部活動 → 應付 0 元；只適用 A 場 → 應付 2000 元',
+  },
+  {
+    value: 'amount', label: '每場活動折固定金額',
+    description: '適用的活動每場各折一次，填寫金額 (元)。',
+    example: '填 300 → A、B 各折 300，共折 600，應付 2400 元',
+  },
+  {
+    value: 'percent', label: '每場活動折百分比',
+    description: '適用的活動每場各自按比例折，可指定只折某幾場，填寫 1-100。',
+    example: '填 20 且只適用 A 場 → A 折 200，應付 2800 元',
+  },
+  {
+    value: 'all_amount', label: '訂單總額折固定金額',
+    description: '整張訂單只折一次，不可指定活動，填寫金額 (元)。',
+    example: '填 300 → 共折 300，應付 2700 元',
+  },
+  {
+    value: 'all_percent', label: '訂單總額折百分比',
+    description: '整張訂單按比例折，不可指定活動，填寫 1-100。',
+    example: '填 20 → 共折 600，應付 2400 元',
+  },
 ];
 
 const formRef = ref<FormInstance>();
@@ -213,6 +260,43 @@ const cancel = () => {
     display: flex;
     justify-content: flex-end;
     gap: 1rem;
+  }
+}
+
+.label-with-help {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.help-icon {
+  color: var(--el-text-color-secondary);
+  cursor: help;
+}
+
+.discount-help {
+  max-width: min(80vw, 360px);
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+
+  dl {
+    margin: 0.5rem 0;
+  }
+
+  dt {
+    margin-top: 0.5rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+  }
+
+  .example {
+    color: var(--el-color-primary);
   }
 }
 </style>
