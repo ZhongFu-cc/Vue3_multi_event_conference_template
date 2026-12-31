@@ -8,6 +8,8 @@ export interface SocietyMember {
   idCard: string;
   name: string;
   organizationNumber: string;
+  /** 會員身分代號, 對應會員類型的 code */
+  memberTypeCode: string;
   remark: string;
 }
 

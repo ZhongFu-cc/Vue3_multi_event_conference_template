@@ -10,6 +10,9 @@
         <el-table v-else class="event-table" :data="memberTypeList">
           <el-table-column prop="labelZh" label="會員類型名稱" :show-overflow-tooltip="true"></el-table-column>
           <el-table-column prop="labelEn" label="會員類型英文名稱" :show-overflow-tooltip="true"></el-table-column>
+          <el-table-column prop="code" label="身分代號 (code)" :show-overflow-tooltip="true">
+            <template #default="{ row }">{{ row.code || '--' }}</template>
+          </el-table-column>
           <el-table-column prop="usageContext" label="使用區塊">
             <template #default="{ row }">
               <el-tag :type="row.usageContext === 'frontend' ? 'success' : 'info'">

@@ -51,8 +51,8 @@
         <el-form-item label="改為身分" prop="memberTypeId"
           :rules="[{ required: true, message: '請選擇身分', trigger: 'change' }]">
           <el-select v-model="rejectForm.memberTypeId" placeholder="請選擇身分"
-            no-data-text="沒有不需審核的身分，請先到會員類型管理新增">
-            <el-option v-for="type in rejectOptions" :key="type.memberTypeId!" :label="type.labelZh"
+            no-data-text="沒有可選的身分，請先到「開放身分類型」新增">
+            <el-option v-for="type in memberTypeList" :key="type.memberTypeId!" :label="type.labelZh"
               :value="type.memberTypeId!" />
           </el-select>
         </el-form-item>
@@ -101,8 +101,6 @@ const displayName = (member: PendingMember) => member.chineseName || `${member.f
 /**------------------- 身分選項 ----------------------- */
 const memberTypeList = ref<MemberType[]>([])
 const memberTypeLabel = (id: string) => memberTypeList.value.find(type => type.memberTypeId === id)?.labelZh ?? '--'
-// 不可改為同樣需審核的身分
-const rejectOptions = computed(() => memberTypeList.value.filter(type => type.requireReview !== 1))
 
 const loadMemberTypes = async () => {
   const { res, error }: any = await tryCatch(fetchMemberTypeListApi())

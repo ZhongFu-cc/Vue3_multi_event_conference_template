@@ -1,4 +1,4 @@
-<!-- 學會會員名單: 註冊時身分證字號在名單內者, 不需人工審核 -->
+<!-- 學會會員名單: 註冊時身分證字號在名單內, 且身分代號與所選身分相同者, 不需人工審核 -->
 <template>
   <div>
     <BasicComponent title="學會會員名單" :total-count="`${total} 人`">
@@ -27,6 +27,9 @@
           <el-table-column prop="name" label="姓名" min-width="140" />
           <el-table-column prop="idCard" label="身分證字號" min-width="150" />
           <el-table-column prop="organizationNumber" label="學會會員編號" min-width="150" />
+          <el-table-column label="會員身分" min-width="180" show-overflow-tooltip>
+            <template #default="{ row }">{{ memberTypeText(row.memberTypeCode) }}</template>
+          </el-table-column>
           <el-table-column prop="remark" label="備註" min-width="200" show-overflow-tooltip />
           <el-table-column fixed="right" label="操作" width="130">
             <template #default="{ row }">
@@ -55,6 +58,14 @@
         <el-form-item label="學會會員編號" prop="organizationNumber">
           <el-input v-model="form.organizationNumber" />
         </el-form-item>
+        <el-form-item label="會員身分" prop="memberTypeCode"
+          :rules="[{ required: true, message: '請選擇會員身分', trigger: 'change' }]">
+          <el-select v-model="form.memberTypeCode" placeholder="註冊時選擇相同身分才會自動通過"
+            no-data-text="沒有已設定身分代號的會員類型，請先到「開放身分類型」設定">
+            <el-option v-for="type in memberTypeOptions" :key="type.memberTypeId!"
+              :label="`${type.labelZh} (${type.code})`" :value="type.code" />
+          </el-select>
+        </el-form-item>
         <el-form-item label="備註" prop="remark">
           <el-input v-model="form.remark" type="textarea" :rows="3" />
         </el-form-item>
@@ -66,7 +77,7 @@
     </el-dialog>
 
     <ImportExcelDialog v-model="isImportOpen" title="匯入學會會員名單" template-name="學會會員名單匯入範本.xlsx"
-      :tips="['身分證字號為必填，名單中已存在的資料會略過並列在失敗清單']" :template-api="downloadSocietyMemberTemplateApi"
+      :tips="importTips" :template-api="downloadSocietyMemberTemplateApi"
       :import-api="importSocietyMemberExcelApi" @imported="search" />
   </div>
 </template>
@@ -80,6 +91,8 @@ import {
   addSocietyMemberApi, deleteSocietyMembersApi, downloadSocietyMemberTemplateApi, getSocietyMemberPageApi,
   importSocietyMemberExcelApi, updateSocietyMemberApi, type SocietyMember
 } from '@/api/societyMember'
+import { fetchMemberTypeListApi } from '@/api/memberType'
+import type { MemberType } from '@/api/memberType/type'
 import { usePageList } from '@/composables/usePageList'
 import { useAppStore } from '@/store'
 import { tryCatch } from '@/utils/tryCatch'
@@ -90,11 +103,27 @@ const queryText = ref('')
 const { records, total, currentPage, size, isLoading, load, search } = usePageList<SocietyMember>(
   (page, size) => getSocietyMemberPageApi(page, size, queryText.value.trim() || undefined))
 
+/**------------------- 會員身分選項 ----------------------- */
+const memberTypeList = ref<MemberType[]>([])
+const memberTypeOptions = computed(() => memberTypeList.value.filter(type => type.code))
+
+const memberTypeText = (code?: string | null) => {
+  if (!code) return '未設定'
+  const type = memberTypeOptions.value.find(type => type.code === code)
+  return type ? `${type.labelZh} (${code})` : code
+}
+
+const loadMemberTypes = async () => {
+  const { res, error }: any = await tryCatch(fetchMemberTypeListApi())
+  if (error || !res) return
+  memberTypeList.value = res.data
+}
+
 /**------------------- 新增 / 編輯 ----------------------- */
 const isFormOpen = ref(false)
 const isSubmitting = ref(false)
 const formRef = ref<FormInstance>()
-const emptyForm = (): SocietyMember => ({ idCard: '', name: '', organizationNumber: '', remark: '' })
+const emptyForm = (): SocietyMember => ({ idCard: '', name: '', organizationNumber: '', memberTypeCode: '', remark: '' })
 const form = ref<SocietyMember>(emptyForm())
 
 const openForm = (row?: SocietyMember) => {
@@ -104,10 +133,13 @@ const openForm = (row?: SocietyMember) => {
       idCard: row.idCard,
       name: row.name ?? '',
       organizationNumber: row.organizationNumber ?? '',
+      memberTypeCode: row.memberTypeCode ?? '',
       remark: row.remark ?? '',
     }
     : emptyForm()
   isFormOpen.value = true
+  // 此頁會被快取, 每次開啟都重新取得最新的身分代號
+  loadMemberTypes()
   formRef.value?.clearValidate()
 }
 
@@ -142,8 +174,15 @@ const remove = async (rows: SocietyMember[]) => {
 
 /**------------------- 匯入 ----------------------- */
 const isImportOpen = ref(false)
+const importTips = [
+  '身分證字號與會員身分代號(code)為必填，名單中已存在的資料會略過並列在失敗清單',
+  '會員身分代號(code)需與「開放身分類型」設定的身分代號相同，例如 tao_member',
+]
 
-onMounted(load)
+onMounted(() => {
+  loadMemberTypes()
+  load()
+})
 </script>
 
 <style scoped>
